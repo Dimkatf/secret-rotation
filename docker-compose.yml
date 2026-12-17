@@ -1,0 +1,13 @@
+services:
+  app-api:
+    build: ./app
+    container_name: app-api
+    labels:
+      secrets: "db_password"
+    ports:
+      - "127.0.0.1:18082:8080"
+    volumes:
+      - ./secrets:/secrets:ro
+    environment:
+      SECRET_FILE: /secrets/db_password
+    restart: unless-stopped
