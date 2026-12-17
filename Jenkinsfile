@@ -14,26 +14,29 @@ pipeline {
                 sh 'ls -la'
             }
         }
+
         stage('Validate') {
             steps {
                 sh 'test -x /home/dchernyaev/secret-rotation/rotator/rotate.sh'
                 sh 'docker ps --filter label=secrets=${SECRET_NAME} --format "{{.Names}}" | grep -q .'
             }
         }
+
         stage('Run') {
             steps {
                 script {
                     if (params.DRY_RUN) {
                         echo "DRY_RUN: would run ${params.ACTION} ${params.SECRET_NAME}"
                     } else {
-                        sh 'cd /home/dchernyaev/secret-rotation && ./rotator/rotate.sh ${params.ACTION} ${params.SECRET_NAME}'
+                        sh "cd /home/dchernyaev/secret-rotation && ./rotator/rotate.sh ${params.ACTION} ${params.SECRET_NAME}"
                     }
                 }
             }
         }
+
         stage('Verify') {
             steps {
-                sh 'cd /home/dchernyaev/secret-rotation && ./rotator/rotate.sh status ${params.SECRET_NAME}'
+                sh "cd /home/dchernyaev/secret-rotation && ./rotator/rotate.sh status ${params.SECRET_NAME}"
             }
         }
     }
